@@ -83,6 +83,15 @@ function startFakeProgress() {
     }, 150);
 }
 
+function onScriptError() {
+    msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+    setBar(0, true);
+}
+
+function finishProgress() {
+    setBar(100, true);
+}
+
 function runDetect() {
     document.getElementById('runBtn').style.display = 'none';
     document.getElementById('barWrap').style.display = 'block';
@@ -94,20 +103,55 @@ function runDetect() {
         return;
     }
 
-    setTimeout(function () {
-        if (fwNum == 6.72) {
-            msgs.innerHTML = "Firmware 6.72 detected, loading GoldHEN...";
-            setBar(100, true);
-            location.replace('672goldhen/index.html');
-        } else if (fwNum == 5.05 || fwNum == 5.07 || (fwNum >= 7.00 && fwNum <= 14.02)) {
-            msgs.innerHTML = "Firmware " + fwVersion + " detected, loading GoldHEN...";
-            setBar(100, true);
-            location.replace('g2all/index.html?autorun=1');
+    if (fwNum == 6.72) {
+        // Different exploit chain for 6.72 (separate loader), still a single hop
+        msgs.innerHTML = "Firmware 6.72 detected, loading GoldHEN...";
+        setBar(100, true);
+        location.replace('672goldhen/index.html');
+        return;
+    }
+
+    if (!(fwNum == 5.05 || fwNum == 5.07 || (fwNum >= 7.00 && fwNum <= 14.02))) {
+        msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+        setBar(0, true);
+        return;
+    }
+
+    // 5.05 / 7.00-14.02: run the GoldHEN loader right here, no page change.
+    if (window.applicationCache.status == '0') {
+        // First visit: the browser still needs to install the offline cache.
+        // That step is tied to its own manifest file, so it needs its own page.
+        if (fwNum == 5.05 || fwNum == 5.07) {
+            window.location.replace("g2all/cache505.html");
+        } else if (fwNum >= 7.00 && fwNum <= 8.52) {
+            window.location.replace("g2all/cache700.html");
         } else {
-            msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
-            setBar(0, true);
+            window.location.replace("g2all/cachewobkot.html");
         }
-    }, 600);
+        return;
+    }
+
+    msgs.innerHTML = "Firmware " + fwVersion + " detected, loading GoldHEN...";
+    if (fwNum == 5.05 || fwNum == 5.07) {
+        var script = document.createElement('script');
+        script.src = "g2all/505/exploit.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    } else if (fwNum >= 7.00 && fwNum <= 8.52) {
+        var script = document.createElement('script');
+        script.type = 'module';
+        script.src = "g2all/700/alert.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    } else {
+        var script = document.createElement('script');
+        script.src = "g2all/wobkot/main.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    }
 }
 
 document.getElementById('runBtn').addEventListener('click', runDetect);
