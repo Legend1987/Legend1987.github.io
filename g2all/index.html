@@ -130,6 +130,10 @@ function runExploit() {
 }
 
 document.getElementById('runBtn').addEventListener('click', runExploit);
+
+if (window.location.search.indexOf('autorun=1') !== -1) {
+    runExploit();
+}
 </script>
 </body>
 </html>

@@ -1,31 +1,52 @@
 <!DOCTYPE html>
-<html><head>
+<html>
+<head>
+<meta charset="utf-8">
 <title>PS4 Exploit Host</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="g2all/g2all.css">
 </head>
 <body>
-<script>
-var histlength=history.length;history.go(-histlength 2);
-</script>
-<h1 id=msgs class="page-title">PS4 Exploit Host</h1>
-<hr>
-<br>
-<div id=menu>
-<h1 style="font-size: 18px;color: yellow;">Select Your Firmware</h1>
-<button class="btn btn-multi" onmouseover="msgs.innerHTML='PS4 GoldHEN Host for 5.05 and 7.00 to 14.02 FW - (Auto Exploit Selection)'" onmouseout="msgs.innerHTML='PS4 Exploit Host'" onclick="location.replace('g2all/index.html')"> GoldHEN Multi FW </button>
-<button class="btn" onmouseover="msgs.innerHTML='PS4 5.05 FW Host v2.5'" onmouseout="msgs.innerHTML='PS4 Exploit Host'" onclick="location.replace('505/index.html')"> 5.05 FW v2.5 </button>
-<a href="672goldhen/index.html"><button class="btn" onmouseover="msgs.innerHTML='PS4 6.72 FW GoldHEN Host'" onmouseout="msgs.innerHTML='PS4 Exploit Host'"> 6.72 FW GoldHEN </button></a>
-<a href="672/index.html"><button class="btn" onmouseover="msgs.innerHTML='PS4 6.72 FW Host v3.0'" onmouseout="msgs.innerHTML='PS4 Exploit Host'"> 6.72 FW v3.0 </button></a>
-<br>
-<a href="900goldhen/index.html"><button class="btn" onmouseover="msgs.innerHTML='PS4 9.00 FW GoldHEN Host - (FontFaceSet Webkit)'" onmouseout="msgs.innerHTML='PS4 Exploit Host'"> 9.00 FW GoldHEN </button></a>
-<a href="900v3/index.html"><button class="btn" onmouseover="msgs.innerHTML='PS4 9.00 FW Host v3.0 - (FontFaceSet Webkit)'" onmouseout="msgs.innerHTML='PS4 Exploit Host'"> 9.00 FW v3.0 </button></a>
-<br>
-<button class="btn" onmouseover="msgs.innerHTML='Restore a Host to User&#8217;s Guide without using DNS'" onmouseout="msgs.innerHTML='PS4 Exploit Host'" onclick="location.replace('restore/index.html')"> Restore Host </button>
-<br>
-<button class="btn btn-onln" onmouseover="msgs.innerHTML='If you like my work you can support me with a donation.'" onmouseout="msgs.innerHTML='PS4 Exploit Host'" onclick="donations()" style="margin-top: 137px;margin-bottom: 77px;width: 468px;"> For Donations (Only in Cryptocurrencies) </button>
-<h1 style="margin-top: 78px;">A special thanks to all the devs on the scene.</h1>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="wrap">
+  <h1 class="title">PS4 Exploit Host</h1>
+  <div class="hr-line"></div>
+
+  <p class="sub">Supported firmwares: <b>5.05</b> &middot; <b>6.72</b> &middot; <b>7.00&ndash;14.02</b></p>
+
+  <div class="panel">
+    <button id="runBtn" class="run-btn">
+      <span class="run-icon">&#9654;</span> RUN
+    </button>
+
+    <div class="bar-wrap" id="barWrap" style="display:none;">
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="bar-label"><span id="barPct">0</span>%</div>
+    </div>
+
+    <h1 id="msgs" class="status">Press RUN to detect your firmware and start</h1>
+  </div>
+
+  <div class="more-row">
+    <a href="#" id="moreToggle" class="more-link">Advanced tools / per-firmware menu</a>
+  </div>
+
+  <div id="advMenu" class="adv-menu" style="display:none;">
+    <button class="btn" onclick="location.replace('505/index.html')"> 5.05 FW v2.5 </button>
+    <a href="672/index.html"><button class="btn"> 6.72 FW v3.0 </button></a>
+    <a href="900v3/index.html"><button class="btn"> 9.00 FW v3.0 </button></a>
+    <button class="btn" onclick="location.replace('restore/index.html')"> Restore Host </button>
+    <button class="btn btn-onln" onclick="donations()"> For Donations (Only in Cryptocurrencies) </button>
+  </div>
+
+  <h1 class="thanks">A special thanks to all the devs on the scene.</h1>
 </div>
-<div id=crypto>
+
+<div id="crypto" style="display:none;">
 <h1 style="font-size: 18px;color: yellow;">Donate with Bitcoin (BTC):</h1>
 <img src="btc.jpg" width="150" height="150">
 <br>
@@ -34,17 +55,76 @@ var histlength=history.length;history.go(-histlength 2);
 <h1 style="font-size: 18px;color: yellow;">Donate with Ethereum (ETH):</h1>
 <img src="eth.jpg" width="150" height="150">
 <h1 style="font-size: 18px;">0x7Ae1825ddE196925dB8B7832F436cA0eAeaF932c</h1>
-<button class="btn" onclick="load_menu()"> Return </button>
+<button class="btn" onclick="closeDonations()"> Return </button>
 </div>
+
 <script>
-function donations(){
-document.getElementById("crypto").style.display = "block";
-document.getElementById("menu").style.display = "none";
+var uaFull = navigator.userAgent;
+var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
+var isPS4 = match !== null;
+var fwVersion = isPS4 ? match[1] : "Unknown";
+var fwNum = parseFloat(fwVersion);
+
+var barTimer = null;
+function setBar(pct, stop) {
+    var fill = document.getElementById('barFill');
+    var label = document.getElementById('barPct');
+    fill.style.width = pct + '%';
+    label.textContent = pct;
+    if (stop && barTimer) { clearInterval(barTimer); barTimer = null; }
+}
+function startFakeProgress() {
+    var pct = 0;
+    setBar(0, false);
+    barTimer = setInterval(function () {
+        pct += Math.random() * 6 + 2;
+        if (pct >= 95) pct = 95;
+        setBar(Math.round(pct), false);
+    }, 150);
 }
 
-function load_menu(){
-document.getElementById("menu").style.display = "block";
-document.getElementById("crypto").style.display = "none";
+function runDetect() {
+    document.getElementById('runBtn').style.display = 'none';
+    document.getElementById('barWrap').style.display = 'block';
+    startFakeProgress();
+
+    if (!isPS4) {
+        msgs.innerHTML = "Only for PS4 with Firmware 5.05, 6.72 or 7.00 to 14.02";
+        setBar(0, true);
+        return;
+    }
+
+    setTimeout(function () {
+        if (fwNum == 6.72) {
+            msgs.innerHTML = "Firmware 6.72 detected, loading GoldHEN...";
+            setBar(100, true);
+            location.replace('672goldhen/index.html');
+        } else if (fwNum == 5.05 || fwNum == 5.07 || (fwNum >= 7.00 && fwNum <= 14.02)) {
+            msgs.innerHTML = "Firmware " + fwVersion + " detected, loading GoldHEN...";
+            setBar(100, true);
+            location.replace('g2all/index.html?autorun=1');
+        } else {
+            msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+            setBar(0, true);
+        }
+    }, 600);
+}
+
+document.getElementById('runBtn').addEventListener('click', runDetect);
+
+document.getElementById('moreToggle').addEventListener('click', function (e) {
+    e.preventDefault();
+    var adv = document.getElementById('advMenu');
+    adv.style.display = (adv.style.display === 'none') ? 'block' : 'none';
+});
+
+function donations() {
+    document.getElementById("crypto").style.display = "block";
+    document.querySelector(".wrap").style.display = "none";
+}
+function closeDonations() {
+    document.getElementById("crypto").style.display = "none";
+    document.querySelector(".wrap").style.display = "block";
 }
 </script>
 </body>

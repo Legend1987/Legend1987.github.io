@@ -134,6 +134,47 @@ html, body {
   color: #d7e6ff;
 }
 
+.more-row {
+  margin-top: 22px;
+}
+.more-link {
+  color: #6fb8d6;
+  font-size: 13px;
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(111, 184, 214, 0.5);
+  padding-bottom: 2px;
+  transition: color 0.15s ease;
+}
+.more-link:hover {
+  color: #9fe8ff;
+}
+
+.adv-menu {
+  margin: 22px auto 0;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.adv-menu .btn {
+  appearance: none;
+  border: 1px solid rgba(0, 200, 255, 0.25);
+  background: rgba(10, 18, 32, 0.6);
+  color: #d7e6ff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.adv-menu .btn:hover {
+  background: rgba(0, 150, 255, 0.12);
+  border-color: rgba(0, 200, 255, 0.5);
+}
+.adv-menu a {
+  text-decoration: none;
+}
+
 .thanks {
   margin-top: 46px;
   font-size: 13px;
