@@ -9,15 +9,18 @@ GoldHEN multi-firmware loader included.
 
 ## Live site
 
-👉 https://legend1987.github.io/PS4/
+👉 https://legend1987.github.io/
 
 ## How to use
 
 1. On the PS4, open **Settings → System → Network → Browser** (the console web browser).
 2. Go to the link above.
-3. Pick your console's firmware from the menu (or use **GoldHEN Multi FW** for automatic detection).
-4. Press **RUN** and wait for the progress bar to finish — the page caches
-   everything it needs offline during this step.
+3. Press **RUN** — the page detects your firmware automatically and loads
+   the matching exploit chain (no manual selection needed). Manual
+   per-firmware tools are still available behind the **Advanced tools**
+   link if you need them.
+4. Wait for the progress bar to finish — the page caches everything it
+   needs offline during this step.
 5. Once it says it's done, **exit the browser and turn off Wi-Fi/Internet**
    on the console (this avoids updates/telemetry while the exploit chain runs).
 6. Reopen the browser and go to the same page again — it now loads from the
