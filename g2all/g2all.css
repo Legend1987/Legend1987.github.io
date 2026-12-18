@@ -1,0 +1,148 @@
+/* PS4 GoldHEN Host - tech theme (design only, no exploit logic here) */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: #05070d;
+  color: #d7e6ff;
+  font-family: "Segoe UI", Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+/* animated grid background */
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(0, 200, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 200, 255, 0.08) 1px, transparent 1px);
+  background-size: 42px 42px;
+  animation: gridMove 18s linear infinite;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 40%, transparent 85%);
+}
+@keyframes gridMove {
+  0%   { background-position: 0 0, 0 0; }
+  100% { background-position: 42px 84px, 42px 84px; }
+}
+
+/* soft glow blobs */
+.bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(500px 300px at 15% 10%, rgba(0, 153, 255, 0.25), transparent 70%),
+    radial-gradient(600px 400px at 85% 85%, rgba(0, 255, 200, 0.12), transparent 70%),
+    radial-gradient(900px 500px at 50% 50%, rgba(10, 20, 40, 0.0), #05070d 90%);
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 60px;
+  text-align: center;
+}
+
+.title {
+  font-size: 22px;
+  letter-spacing: 0.5px;
+  color: #eaf6ff;
+  text-shadow: 0 0 10px rgba(0, 200, 255, 0.55), 0 0 2px #fff;
+  margin: 0 0 18px;
+}
+
+.hr-line {
+  height: 1px;
+  margin: 0 auto 28px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 200, 255, 0.7), transparent);
+}
+
+.sub {
+  color: #9fb7d9;
+  font-size: 14px;
+  margin-bottom: 36px;
+}
+
+.panel {
+  background: rgba(10, 18, 32, 0.65);
+  border: 1px solid rgba(0, 200, 255, 0.25);
+  border-radius: 14px;
+  padding: 40px 28px;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 0 40px rgba(0, 150, 255, 0.08), inset 0 0 30px rgba(0, 150, 255, 0.04);
+}
+
+.run-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  padding: 16px 48px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #04121c;
+  background: linear-gradient(180deg, #4de3ff, #00a7e6);
+  border-radius: 10px;
+  box-shadow: 0 0 18px rgba(0, 200, 255, 0.55), 0 4px 0 #006a99;
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+.run-btn:hover {
+  box-shadow: 0 0 28px rgba(0, 220, 255, 0.85), 0 4px 0 #006a99;
+  transform: translateY(-1px);
+}
+.run-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 14px rgba(0, 200, 255, 0.55), 0 1px 0 #006a99;
+}
+.run-icon { margin-right: 6px; }
+
+.bar-wrap {
+  margin: 10px auto 0;
+  max-width: 420px;
+}
+.bar-track {
+  height: 18px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(0, 200, 255, 0.3);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #00e0ff, #4dffb0);
+  box-shadow: 0 0 12px rgba(0, 230, 255, 0.8);
+  transition: width 0.25s ease-out;
+}
+.bar-label {
+  margin-top: 8px;
+  font-size: 13px;
+  color: #9fe8ff;
+  letter-spacing: 1px;
+}
+
+.status {
+  font-size: 18px;
+  margin-top: 26px;
+  color: #d7e6ff;
+}
+
+.thanks {
+  margin-top: 46px;
+  font-size: 13px;
+  color: #7f93b3;
+  line-height: 1.8;
+}
+.thanks a {
+  color: #4de3ff;
+  margin: 0 8px;
+  text-decoration: none;
+}
+.thanks a:hover { text-decoration: underline; }

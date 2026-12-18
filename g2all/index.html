@@ -1,10 +1,42 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</title>
+<meta charset="utf-8">
+<title>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</title>
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="g2all.css">
 </head>
 <body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<div class="wrap">
+  <h1 class="title">PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host</h1>
+  <div class="hr-line"></div>
+
+  <p class="sub" id="fwline">Only for PS4 with Firmware 5.05 and 7.00 to 14.02</p>
+
+  <div class="panel">
+    <button id="runBtn" class="run-btn">
+      <span class="run-icon">&#9654;</span> RUN
+    </button>
+
+    <div class="bar-wrap" id="barWrap" style="display:none;">
+      <div class="bar-track">
+        <div class="bar-fill" id="barFill"></div>
+      </div>
+      <div class="bar-label"><span id="barPct">0</span>%</div>
+    </div>
+
+    <h1 id="msgs" class="status">Press RUN to start</h1>
+  </div>
+
+  <h1 class="thanks">Special Thanks to:
+    <a href="https://twitter.com/_AlAzif">@_AlAzif</a>Chendo<span>Chap</span>
+    <a href="https://x.com/Kameleonre_">@Kameleonre_</a>SiSTR0 Abc ...
+  </h1>
+</div>
+
 <script>
 var uaFull = navigator.userAgent;
 var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
@@ -14,13 +46,45 @@ var fwNum = parseFloat(fwVersion);
 
 function onScriptError() {
     msgs.innerHTML = "Content not Found! - Clear Browser Data and Re-Install Cache ...";
+    setBar(0, true);
 }
 
-if (!isPS4) {
-    document.addEventListener("DOMContentLoaded", () => {
+var barTimer = null;
+function setBar(pct, stop) {
+    var fill = document.getElementById('barFill');
+    var label = document.getElementById('barPct');
+    fill.style.width = pct + '%';
+    label.textContent = pct;
+    if (stop && barTimer) { clearInterval(barTimer); barTimer = null; }
+}
+
+function startFakeProgress() {
+    var pct = 0;
+    setBar(0, false);
+    barTimer = setInterval(function () {
+        // creeps toward 90 while the real work (cache / exploit load) runs
+        pct += Math.random() * 6 + 2;
+        if (pct >= 90) pct = 90;
+        setBar(Math.round(pct), false);
+    }, 180);
+}
+
+function finishProgress() {
+    if (barTimer) { clearInterval(barTimer); barTimer = null; }
+    setBar(100, false);
+}
+
+function runExploit() {
+    document.getElementById('runBtn').style.display = 'none';
+    document.getElementById('barWrap').style.display = 'block';
+    startFakeProgress();
+
+    if (!isPS4) {
         msgs.innerHTML = "Only for PS4 with Firmware 5.05 and 7.00 to 14.02";
-    });
-} else {
+        setBar(0, true);
+        return;
+    }
+
     if (window.applicationCache.status == '0') {
         if (fwNum == 5.05 || fwNum == 5.07) {
             window.location.replace("cache505.html");
@@ -29,39 +93,43 @@ if (!isPS4) {
         } else if (fwNum >= 9.00 && fwNum <= 14.02) {
             window.location.replace("cachewobkot.html");
         } else {
-            document.addEventListener("DOMContentLoaded", () => {
-                msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
-            });
+            msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+            setBar(0, true);
         }
+        return;
+    }
+
+    if (fwNum == 5.05 || fwNum == 5.07) {
+        msgs.innerHTML = "Loading GoldHEN v2.4b18.14... Please Wait";
+        var script = document.createElement('script');
+        script.src = "505/exploit.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    }
+    else if (fwNum >= 7.00 && fwNum <= 8.52) {
+        msgs.innerHTML = "Loading GoldHEN v2.4b18.14... Please Wait";
+        var script = document.createElement('script');
+        script.type = 'module';
+        script.src = "700/alert.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    }
+    else if (fwNum >= 9.00 && fwNum <= 14.02) {
+        msgs.innerHTML = "Loading GoldHEN v2.4b18.14... Please Wait";
+        var script = document.createElement('script');
+        script.src = "wobkot/main.js";
+        script.onload = finishProgress;
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
     } else {
-        if (fwNum == 5.05 || fwNum == 5.07) {
-            var script = document.createElement('script');
-            script.src = "505/exploit.js";
-            script.onerror = onScriptError;
-            document.head.appendChild(script);
-        }
-        else if (fwNum >= 7.00 && fwNum <= 8.52) {
-            var script = document.createElement('script');
-            script.type = 'module';
-            script.src = "700/alert.js";
-            script.onerror = onScriptError;
-            document.head.appendChild(script);
-        }
-        else if (fwNum >= 9.00 && fwNum <= 14.02) {
-            var script = document.createElement('script');
-            script.src = "wobkot/main.js";
-            script.onerror = onScriptError;
-            document.head.appendChild(script);
-        }
+        msgs.innerHTML = 'Unsupported Firmware: <span style="color: red;">' + fwVersion + '</span>';
+        setBar(0, true);
     }
 }
-</script>
-<h1>PS4 [5.05] 7.00 - 14.02 FW GoldHEN Host by GamerHack</h1>
-<hr>
-<br>
-<h1 id=msgs style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">Loading GoldHEN v2.4b18.14... Please Wait</h1>
-<h1 style="margin-top: 43px;">Special Thanks to:<a href="https://twitter.com/_AlAzif" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@_AlAzif</a>ChendoChap<a href="https://x.com/Kameleonre_" style="color: #f31414;margin-left: 10px;margin-right: 10px;">@Kameleonre_</a>SiSTR0 Abc ...</h1>
-<script>
+
+document.getElementById('runBtn').addEventListener('click', runExploit);
 </script>
 </body>
 </html>
